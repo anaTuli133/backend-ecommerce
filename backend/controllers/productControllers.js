@@ -303,4 +303,9 @@ const bulkdownloadProductsExcelController = async (req, res) => {
     }
 }
 
-module.exports = {createProductController,getAllProductsController,getSingleProductsController,getSingleProductBySlugController,getProductsByOwnerController,deleteProductsController,getProductsByCategoryController,getProductsBySubCategoryController,updateProductController,bulkuploadProductsExcelController,bulkdownloadProductsExcelController}
+const ratingController = async (req, res) => {
+    const { user, productId, rating } = req.body
+
+}
+
+module.exports = {ratingController,createProductController,getAllProductsController,getSingleProductsController,getSingleProductBySlugController,getProductsByOwnerController,deleteProductsController,getProductsByCategoryController,getProductsBySubCategoryController,updateProductController,bulkuploadProductsExcelController,bulkdownloadProductsExcelController}

@@ -629,3 +629,61 @@ router.post('/products/bulk-download', bulkdownloadProductsExcelController)
 router.post('/create/coupon', createCoupon)
 
 module.exports = router
+
+/*
+=========== SWAGGER TEST: AUTH (no token needed) ===========
+
+1) POST /api/v1/auth/register   (3 accounts, all become "user" first)
+
+{
+  "fullName": "Anamika",
+  "email": "test@example.com",
+  "password": "abc12345",
+  "confirmPassword": "abc12345",
+  "terms": true
+}
+
+{
+  "fullName": "Vendor Test",
+  "email": "vendor@example.com",
+  "password": "abc12345",
+  "confirmPassword": "abc12345",
+  "terms": true
+}
+
+{
+  "fullName": "Admin Anamika",
+  "email": "admin@example.com",
+  "password": "admin123",
+  "confirmPassword": "admin123",
+  "terms": true
+}
+
+2) POST /api/v1/auth/login   -> copy "accessToken" and "data._id" from the response
+
+{ "email": "test@example.com",   "password": "abc12345" }     // user
+{ "email": "vendor@example.com", "password": "abc12345" }     // vendor
+{ "email": "admin@example.com",  "password": "admin123" }     // admin
+
+3) Authorize button (top right of Swagger): paste ONLY the token (no "Bearer").
+   Change role = Authorize -> Logout -> paste the other token.
+
+4) Make vendor / admin (register always gives "user"):
+   - Atlas -> users collection -> admin@example.com -> role = "admin", login again.
+   - Admin token: POST /api/v1/admin/update/{vendor user id}   body: { "role": "vendor" }
+   - After any role change, LOGIN AGAIN to get a new token.
+
+5) GET /api/v1/auth/verify/{token}
+   token = token from the email (or the accessToken from login also works)
+
+6) POST /api/v1/auth/forgot-password
+
+{ "email": "test@example.com" }
+
+7) POST /api/v1/auth/reset-password/{token}   (token from the email)
+
+{ "password": "newpass123", "confirmPassword": "newpass123" }
+
+8) POST /api/v1/auth/resend/verify/{email}
+   email = test@example.com   (path parameter, no body)
+*/

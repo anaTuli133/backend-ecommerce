@@ -350,3 +350,37 @@ router.post('/category/status/update/:id', changeCategoryStatus)
 router.post('/product/status/update/:id', changeProductStatus)
 
 module.exports = router
+
+
+/*
+=========== SWAGGER TEST: ADMIN (token of role "admin" only) ===========
+Login: admin@example.com / admin123
+
+1) USERS
+   GET /api/v1/admin/all-users                  -> copy a user _id
+   GET /api/v1/admin/user/{USER ID}
+   GET /api/v1/admin/active-users
+   GET /api/v1/admin/deactive-users
+
+2) UPDATE USER   POST /api/v1/admin/update/{USER ID}
+{ "role": "vendor" }
+{ "status": "suspended" }
+{ "status": "active" }
+
+3) DELETE USER   DELETE /api/v1/admin/delete/{USER ID}
+
+4) CATEGORY
+   GET /api/v1/admin/categories
+   GET /api/v1/admin/user/{OWNER ID}/category
+
+   POST /api/v1/admin/update-category/{CATEGORY ID}
+{ "name": "notebook" }
+
+   POST /api/v1/admin/delete-category/{CATEGORY ID}      (no body)
+
+   POST /api/v1/admin/category/status/update/{CATEGORY ID}
+{ "status": "active" }         // or "pending" / "reject"
+
+5) PRODUCT STATUS   POST /api/v1/admin/product/status/update/{PRODUCT ID}
+{ "status": "approved" }       // or "pending" / "rejected"
+*/

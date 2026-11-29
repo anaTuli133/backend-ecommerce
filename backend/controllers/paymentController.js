@@ -6,7 +6,7 @@ const Product = require('../models/productModel')
 const aamarpay = require('../config/aamarpayConfig')
 const { calculateCartTotal, getUnitPrice } = require('../utils/calculateCartTotal')
 
-// asks aamarPay for a payment page, returns the aamarPay response
+
 const sendToAamarpay = async (tranId, amount, desc, customer) => {
     const paymentData = {
         store_id: aamarpay.storeId,
@@ -37,7 +37,7 @@ const sendToAamarpay = async (tranId, amount, desc, customer) => {
 const paymentController = async (req, res) => {
     try {
         const { desc, cus_name, cus_email, cus_add1, cus_add2, cus_city, cus_state, cus_postcode, cus_phone, coupon } = req.body
-        // the owner always comes from the token, never from the request body
+
         const ownerId = req.user._id
 
         const cartItems = await Cart.find({ owner: ownerId }).populate('product')

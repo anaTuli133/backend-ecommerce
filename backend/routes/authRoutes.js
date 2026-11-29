@@ -1,5 +1,5 @@
 const express = require('express')
-const { registerController, loginController, verifyAccountController, forgotPasswordController, resetPasswordController } = require('../controllers/authControllers')
+const { registerController, loginController, verifyAccountController, forgotPasswordController, resetPasswordController, resendVerificationController } = require('../controllers/authControllers')
 const router = express.Router()
 
 /**
@@ -199,5 +199,91 @@ router.post('/forgot-password', forgotPasswordController)
  */
 router.post('/reset-password/:token', resetPasswordController)
 
+/**
+ * @swagger
+ * /api/v1/auth/resend/verify/{email}:
+ *   post:
+ *     tags: [Auth]
+ *     summary: Send the verification email again
+ *     description: Use it when the first verification mail did not arrive. A new link is mailed to the account.
+ *     parameters:
+ *       - in: path
+ *         name: email
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Email address the account was registered with
+ *         example: test@example.com
+ *     responses:
+ *       200:
+ *         description: Verification email sent
+ *       400:
+ *         description: Invalid email address or account already verified
+ *       404:
+ *         description: No user with this email
+ *       500:
+ *         description: Server error
+ */
+router.post('/resend/verify/:email', resendVerificationController)
+
 
 module.exports = router
+
+
+/*
+=========== SWAGGER TEST: AUTH (no token needed) ===========
+
+1) POST /api/v1/auth/register   (3 accounts, all become "user" first)
+
+{
+  "fullName": "Anamika",
+  "email": "test@example.com",
+  "password": "abc12345",
+  "confirmPassword": "abc12345",
+  "terms": true
+}
+
+{
+  "fullName": "Vendor Test",
+  "email": "vendor@example.com",
+  "password": "abc12345",
+  "confirmPassword": "abc12345",
+  "terms": true
+}
+
+{
+  "fullName": "Admin Anamika",
+  "email": "admin@example.com",
+  "password": "admin123",
+  "confirmPassword": "admin123",
+  "terms": true
+}
+
+2) POST /api/v1/auth/login   -> copy "accessToken" and "data._id" from the response
+
+{ "email": "test@example.com",   "password": "abc12345" }     // user
+{ "email": "vendor@example.com", "password": "abc12345" }     // vendor
+{ "email": "admin@example.com",  "password": "admin123" }     // admin
+
+3) Authorize button (top right of Swagger): paste ONLY the token (no "Bearer").
+   Change role = Authorize -> Logout -> paste the other token.
+
+4) Make vendor / admin (register always gives "user"):
+   - Atlas -> users collection -> admin@example.com -> role = "admin", login again.
+   - Admin token: POST /api/v1/admin/update/{vendor user id}   body: { "role": "vendor" }
+   - After any role change, LOGIN AGAIN to get a new token.
+
+5) GET /api/v1/auth/verify/{token}
+   token = token from the email (or the accessToken from login also works)
+
+6) POST /api/v1/auth/forgot-password
+
+{ "email": "test@example.com" }
+
+7) POST /api/v1/auth/reset-password/{token}   (token from the email)
+
+{ "password": "newpass123", "confirmPassword": "newpass123" }
+
+8) POST /api/v1/auth/resend/verify/{email}
+   email = test@example.com   (path parameter, no body)
+*/

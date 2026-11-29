@@ -135,4 +135,26 @@ const resetPasswordController = async (req, res) => {
     }
 }
 
-module.exports = {registerController,loginController,verifyAccountController,forgotPasswordController,resetPasswordController}
+const resendVerificationController = async (req, res) => {
+    try {
+        const { email } = req.params
+        if (!emailRegex.test(email)) {
+            return res.status(400).json({ success: false, message: 'Please provide a valid email address.' })
+        }
+        const user = await User.findOne({ email: email.toLowerCase() })
+        if (!user) {
+            return res.status(404).json({ success: false, message: 'User not found.' })
+        }
+        if (user.isVerified) {
+            return res.status(400).json({ success: false, message: 'Account already verified.' })
+        }
+
+        const token = generateAccessToken(user)
+        await sendEmail(user.email, token)
+        return res.status(200).json({ success: true, message: 'Verification email sent, please check your email.' })
+    } catch (error) {
+        return res.status(500).json({ success: false, message: 'Internal server error' })
+    }
+}
+
+module.exports = {registerController,loginController,verifyAccountController,forgotPasswordController,resetPasswordController,resendVerificationController}

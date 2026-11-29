@@ -2,7 +2,7 @@ const express = require('express')
 const { userUpdateController } = require('../controllers/userControllers')
 const { addToCart, changeCartQuantity, getCart } = require('../controllers/cartController')
 const { paymentController, paymentVerify, retryPayment, reOrder } = require('../controllers/paymentController')
-const { getAllProductsController, getSingleProductBySlugController } = require('../controllers/productControllers')
+const { getAllProductsController, getSingleProductBySlugController, ratingController } = require('../controllers/productControllers')
 const { getAllCategories, getAllSubCategory, getAllSubCategoriesByCategory, getAllCategoriesByOwner } = require('../controllers/vendorController')
 
 const router = express.Router()
@@ -291,6 +291,8 @@ router.post('/payment/retry', retryPayment)
  */
 router.post('/reorder', reOrder)
 
+router.post('/rating', ratingController)
+
 // browse (products and categories)
 
 /**
@@ -403,3 +405,62 @@ router.get('/all/category/:id/subcategory', getAllSubCategoriesByCategory)
 router.get('/all/user/:id/category', getAllCategoriesByOwner)
 
 module.exports = router
+
+
+/*
+=========== SWAGGER TEST: USER (token of role "user" only) ===========
+vendor / admin token gives 401 here. Login: test@example.com / abc12345
+
+1) BROWSE
+   GET /api/v1/user/all/product                       -> copy product _id and slug
+   GET /api/v1/user/single/product/{slug}             (example: dell-inspiron-15)
+   GET /api/v1/user/all/category
+   GET /api/v1/user/all/subcategory
+   GET /api/v1/user/all/category/{CATEGORY ID}/subcategory
+   GET /api/v1/user/all/user/{OWNER ID}/category
+
+2) CART
+   POST /api/v1/user/cart/add
+{ "productId": "<PRODUCT ID>", "quantity": 2 }
+
+   GET /api/v1/user/cart                              -> copy each item's _id = CART ID, see "total"
+
+   POST /api/v1/user/cart/update/quantity/{CART ID}
+{ "type": "inc" }         // or { "type": "dec" }  (dec at quantity 1 removes the item)
+
+3) UPDATE MY ACCOUNT
+   POST /api/v1/user/update/{MY USER ID}
+{ "fullName": "Anamika Saha" }       // role / status / password are ignored
+
+4) PAYMENT (cart must not be empty)
+   POST /api/v1/user/payment
+{
+  "desc": "Laptop order",
+  "cus_name": "Anamika Saha",
+  "cus_email": "test@example.com",
+  "cus_add1": "Mirpur",
+  "cus_add2": "Dhaka",
+  "cus_city": "Dhaka",
+  "cus_state": "Dhaka",
+  "cus_postcode": "1207",
+  "cus_phone": "01700000000",
+  "coupon": "SAVE10"
+}
+   -> copy "tranId" and "data.payment_url", open payment_url in a new tab and pay in sandbox
+
+   GET /api/v1/user/payment/verify/{tranId}
+   -> status PAID, cart becomes empty. Copy data._id = ORDER ID
+
+5) PAY AGAIN (only for FAILED or CANCELLED order)
+   POST /api/v1/user/payment/retry
+{ "orderId": "<ORDER ID>" }
+   -> new tranId + payment_url, pay, then verify with the NEW tranId
+
+6) REORDER (old order products go back to cart)
+   POST /api/v1/user/reorder
+{ "orderId": "<ORDER ID>" }
+   -> response has "added" and "skipped"
+
+7) RATING
+   POST /api/v1/user/rating   (empty like the teacher's, nothing to test yet)
+*/
