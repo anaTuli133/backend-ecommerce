@@ -6,7 +6,6 @@ const Product = require('../models/productModel')
 const aamarpay = require('../config/aamarpayConfig')
 const { calculateCartTotal, getUnitPrice } = require('../utils/calculateCartTotal')
 
-
 const sendToAamarpay = async (tranId, amount, desc, customer) => {
     const paymentData = {
         store_id: aamarpay.storeId,
