@@ -7,6 +7,7 @@ const { getAllCategories, getAllSubCategory, getAllSubCategoriesByCategory, getA
 
 const router = express.Router()
 
+
 /**
  * @swagger
  * /api/v1/user/update/{id}:

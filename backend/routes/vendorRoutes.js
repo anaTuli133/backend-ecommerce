@@ -23,6 +23,7 @@ const { createProductController, getAllProductsController,
 
 const router = express.Router()
 
+
 // category
 
 /**

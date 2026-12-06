@@ -2,6 +2,7 @@ const express = require('express')
 const { registerController, loginController, verifyAccountController, forgotPasswordController, resetPasswordController, resendVerificationController } = require('../controllers/authControllers')
 const router = express.Router()
 
+
 /**
  * @swagger
  * /api/v1/auth/register:
